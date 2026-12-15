@@ -1,25 +1,35 @@
-# Sebaz · Portafolio
+# Sebaz · Portafolio de Sebastián Sánchez
 
-Portafolio personal de Sebastián Sánchez. React 19, TypeScript, Vite 8, Three.js y Motion.
+[sebaz.online](https://sebaz.online/) reúne mis proyectos, mi experiencia y una demostración de desarrollo full stack basada en [ORBIT Audio](https://orbit-audio-sebaz.vercel.app/).
+
+## Contenido
+
+- La portada, las traducciones, las hojas de vida y los proyectos se configuran en `src/components/portfolio/content.ts`.
+- La selección de siete trabajos y sus descripciones cortas están en `src/components/portfolio/showcase/ProjectFilmGridTA.tsx`. El catálogo completo conserva los filtros y el buscador móvil.
+- La presentación de capacidades está en `src/components/portfolio/lab/FlowLab.tsx`. Tiene ediciones horizontal y vertical, audio original y subtítulos en español, inglés y portugués. Los archivos se encuentran en `public/media/orbit*`.
+- La historia parte del configurador 3D de ORBIT Audio y demuestra una arquitectura de eventos, una consulta de PostgreSQL, analítica, IA y un despliegue gradual. Los datos y el despliegue son ilustrativos. La presentación empieza en silencio al entrar en pantalla. El botón «Ver en acción» la inicia con sonido.
+- Tras tres segundos de reproducción visible, el video ocupa la ventana. Se puede salir con Escape, el botón de restaurar o al seguir desplazándose. La versión vertical está compuesta para 9:16.
+- El retrato utiliza el modelo local de Three.js. Se muestra una imagen de respaldo cuando WebGL no está disponible. La preferencia del sistema para reducir el movimiento detiene el parpadeo y la reproducción automática del video.
 
 ## Desarrollo
 
-Requiere Node.js 22.12 o superior (recomendado: 24 LTS).
+El proyecto usa React, TypeScript y Vite. Requiere Node.js 22.12 o posterior.
 
 ```sh
-npm install
-npm run dev
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5187
 ```
 
+En localhost, «Visitar la landing» abre la versión local de [ORBIT Audio](https://github.com/Sebasxx44/orbit-audio). Para probar ese enlace, ejecuta el segundo proyecto en otra terminal con `npm run dev -- --host 127.0.0.1 --port 5189`.
+
+## Verificación
+
 ```sh
-npm run test
 npm run typecheck
 npm run lint
+npm run test
 npm run build
+npm run preview -- --host 127.0.0.1 --port 5187
 ```
 
-El contenido y los enlaces están en `src/components/portfolio/content.ts`. Los componentes nuevos usan el sufijo TA y los alias `@/`. La lógica de preferencias, navegación y renderizado vive en `src/composables/portfolio`.
-
-La escena 3D se carga por separado, admite ratón, gestos horizontales y botones accesibles. Detiene la animación fuera de pantalla y respeta movimiento reducido. Mantiene una composición CSS si WebGL no está disponible. Los idiomas ES, EN y PT conservan sus CV originales.
-
-Dirección visual inspirada en [MotionSites](https://motionsites.ai/), con composición y escena 3D propias. La publicación corresponde al proyecto existente de Vercel; no se modifica desde los comandos de desarrollo.
+La compilación genera la carpeta `dist`. Vercel publica la rama `main`.

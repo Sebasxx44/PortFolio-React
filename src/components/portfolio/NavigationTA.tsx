@@ -16,16 +16,14 @@ export const NavigationTA = ({
   return (
     <header className="site-navigation">
       <a href="#home" className="wordmark" aria-label={`Sebaz · ${copy.home}`}>
-        sebaz<span className="wordmark-dot">®</span>
+        sebaz<span className="wordmark-dot">.</span>
       </a>
       <nav className="desktop-nav" aria-label={copy.menu}>
         {navigationSections.map((id) => (
           <a
             href={`#${id}`}
             key={id}
-            aria-current={
-              navigation.active === id ? "location" : undefined
-            }
+            aria-current={navigation.active === id ? "location" : undefined}
           >
             {copy.nav[id]}
             <span className="nav-dot" />
@@ -75,7 +73,9 @@ export const NavigationTA = ({
             </a>
           ))}
           <a href="#contact" onClick={navigation.close}>
-            <small>{String(navigationSections.length + 1).padStart(2,"0")}</small>
+            <small>
+              {String(navigationSections.length + 1).padStart(2, "0")}
+            </small>
             {copy.contact}
             <FiArrowUpRight aria-hidden="true" />
           </a>

@@ -1,25 +1,34 @@
-import { useState } from "react";
+import { createElement, useState } from "react";
+import { FiArrowDownRight } from "react-icons/fi";
 import {
-  FiActivity,
-  FiArrowDownRight,
-  FiArrowUpRight,
-  FiCode,
-  FiCommand,
-  FiDisc,
-  FiLayers,
-} from "react-icons/fi";
+  SiReact,
+  SiNuxtdotjs,
+  SiVuedotjs,
+  SiNextdotjs,
+  SiTypescript,
+  SiThreedotjs,
+  SiLaravel,
+  SiNodedotjs,
+  SiNestjs,
+  SiPostgresql,
+  SiMysql,
+  SiFirebase,
+  SiOpenai,
+  SiGit,
+  SiGithub,
+  SiDocker,
+  SiVite,
+  SiFigma,
+} from "react-icons/si";
 import { ActionHeaderTA } from "@/components/portfolio/ActionHeaderTA";
 import { RevealTA } from "@/components/portfolio/RevealTA";
 import { stackGroups } from "@/components/portfolio/content";
 import type { Copy } from "@/components/portfolio/types";
 
 const stackSymbols = [
-  <FiCommand key="command" />,
-  <FiCode key="code" />,
-  <FiArrowUpRight key="arrow" />,
-  <FiDisc key="disc" />,
-  <FiActivity key="activity" />,
-  <FiLayers key="layers" />,
+  [SiReact, SiNuxtdotjs, SiVuedotjs, SiNextdotjs, SiTypescript, SiThreedotjs],
+  [SiLaravel, SiNodedotjs, SiNestjs, SiPostgresql, SiMysql, SiFirebase],
+  [SiOpenai, SiGit, SiGithub, SiDocker, SiVite, SiFigma],
 ];
 
 export const StackSectionTA = ({ copy }: { copy: Copy }) => {
@@ -28,7 +37,7 @@ export const StackSectionTA = ({ copy }: { copy: Copy }) => {
     <section className="stack-section section-shell">
       <RevealTA>
         <ActionHeaderTA
-          number="04"
+          number="05"
           label={copy.stackLabel}
           title={copy.stackTitle}
         >
@@ -56,10 +65,9 @@ export const StackSectionTA = ({ copy }: { copy: Copy }) => {
             {stackGroups[group].map((name, index) => (
               <li key={name}>
                 <span className="stack-symbol" aria-hidden="true">
-                  {stackSymbols[index]}
+                  {createElement(stackSymbols[group][index])}
                 </span>
                 <span>{name}</span>
-                <small>0{index + 1}</small>
               </li>
             ))}
           </ul>

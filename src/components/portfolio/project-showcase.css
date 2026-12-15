@@ -30,7 +30,7 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition:
     color 180ms ease,
@@ -40,7 +40,7 @@
 
 .showcase-filters button span {
   font-family: var(--display);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -51,11 +51,11 @@
 }
 
 .showcase-filters button[aria-pressed="true"] span {
-  color: var(--acid);
+  color: var(--accent-text);
 }
 
 .showcase-filters button:hover {
-  color: var(--acid);
+  color: var(--accent-text);
 }
 
 .showcase-total {
@@ -64,7 +64,7 @@
   gap: 8px;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.03em;
   white-space: nowrap;
 }
@@ -73,7 +73,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--acid);
+  background: var(--accent);
   box-shadow: 0 0 12px var(--accent-soft);
   margin-right: 4px;
 }
@@ -102,7 +102,7 @@
   min-height: 26px;
   padding: 0 4px 13px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
 }
@@ -110,7 +110,7 @@
 .project-index-heading svg {
   width: 15px;
   height: 15px;
-  color: var(--acid);
+  color: var(--accent-text);
 }
 
 .project-index-list {
@@ -146,7 +146,7 @@
   left: 0;
   width: 2px;
   border-radius: 2px;
-  background: var(--acid);
+  background: var(--accent);
   opacity: 0;
   transform: scaleY(0.5);
   transition:
@@ -155,11 +155,7 @@
 }
 
 .project-index-item[aria-selected="true"] {
-  background: linear-gradient(
-    90deg,
-    var(--accent-soft),
-    transparent
-  );
+  background: linear-gradient(90deg, var(--accent-soft), transparent);
   color: var(--ink);
 }
 
@@ -177,18 +173,18 @@
   flex-shrink: 0;
   font-family: var(--display);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.02em;
   text-align: center;
 }
 
 .project-index-item[aria-selected="true"] .project-index-number {
-  color: var(--acid);
+  color: var(--accent-text);
 }
 
 .project-index-name {
   min-width: 0;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.4;
   letter-spacing: -0.01em;
 }
@@ -205,7 +201,7 @@
 }
 
 .project-index-item[aria-selected="true"] .project-index-arrow {
-  color: var(--acid);
+  color: var(--accent-text);
   opacity: 1;
   transform: translate(1px, -1px);
 }
@@ -215,7 +211,7 @@
   padding-left: 9px;
   color: var(--muted);
   opacity: 0.65;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.02em;
 }
 
@@ -231,12 +227,12 @@
   min-height: 28px;
   padding-bottom: 13px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.1em;
 }
 
 .showcase-preview-topline span:first-child {
-  color: var(--accent-light, var(--acid));
+  color: var(--accent-light, var(--accent));
   text-transform: uppercase;
 }
 
@@ -296,9 +292,9 @@
   min-height: 42px;
   padding: 0 16px;
   border-radius: 4px;
-  background: var(--acid);
+  background: var(--accent);
   color: var(--paper);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   opacity: 0;
   transform: translateY(5px);
@@ -337,7 +333,7 @@
   font-size: clamp(24px, 2.35vw, 35px);
   font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 
 .showcase-project-copy p {
@@ -345,7 +341,7 @@
   min-height: 43px;
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -362,8 +358,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--accent-light, var(--acid));
-  font-size: 11px;
+  color: var(--accent-light, var(--accent));
+  font-size: 13px;
   white-space: nowrap;
   transition: color 180ms ease;
 }
@@ -379,11 +375,11 @@
 
 .showcase-project-links a.showcase-code-link {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .showcase-project-links a.showcase-code-link:hover {
-  color: var(--acid);
+  color: var(--accent-text);
 }
 
 .showcase-stack {
@@ -399,7 +395,7 @@
 
 .showcase-stack li {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.6;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -423,7 +419,7 @@
 
 .showcase-navigation-label {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.035em;
 }
 
@@ -451,8 +447,8 @@
 }
 
 .showcase-navigation-controls button:hover:not(:disabled) {
-  border-color: var(--acid);
-  background: var(--acid);
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--paper);
 }
 
@@ -468,9 +464,9 @@
 
 .showcase-position {
   min-width: 45px;
-  color: var(--accent-light, var(--acid));
+  color: var(--accent-light, var(--accent));
   font-family: var(--display);
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
   white-space: nowrap;
 }
@@ -496,7 +492,7 @@
 .showcase-project-links a:focus-visible,
 .showcase-navigation-controls button:focus-visible,
 .showcase-mobile-selector button:focus-visible {
-  outline: 2px solid var(--acid);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -538,11 +534,11 @@
     padding-right: 8px;
   }
   .project-index-name {
-    font-size: 12px;
+    font-size: 14px;
   }
   .project-index-number {
     width: 21px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .showcase-project-details {
     gap: 18px;
@@ -552,14 +548,14 @@
     font-size: 26px;
   }
   .showcase-project-copy p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .showcase-project-links a {
-    font-size: 10px;
+    font-size: 12px;
     gap: 7px;
   }
   .showcase-project-links a.showcase-code-link {
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 
@@ -575,14 +571,14 @@
   .showcase-filters button {
     min-height: 35px;
     padding: 0 12px;
-    font-size: 11px;
+    font-size: 13px;
     gap: 8px;
   }
   .showcase-filters button span {
-    font-size: 8px;
+    font-size: 11px;
   }
   .showcase-total {
-    font-size: 8px;
+    font-size: 11px;
     gap: 6px;
   }
   .showcase-layout {
@@ -596,7 +592,7 @@
     margin-bottom: 24px;
   }
   .showcase-preview-topline {
-    font-size: 8px;
+    font-size: 11px;
     padding-bottom: 12px;
   }
   .showcase-project-copy h3 {
@@ -604,13 +600,13 @@
   }
   .showcase-project-copy p {
     max-width: 390px;
-    font-size: 13px;
+    font-size: 15px;
   }
   .showcase-project-links a {
-    font-size: 11px;
+    font-size: 13px;
   }
   .showcase-project-links a.showcase-code-link {
-    font-size: 10px;
+    font-size: 12px;
   }
   .showcase-navigation-controls button {
     width: 38px;
@@ -630,17 +626,17 @@
     gap: 1px;
   }
   .showcase-filters button {
-    min-height: 34px;
-    padding: 0 9px;
+    min-height: 40px;
+    padding: 0 8px;
     gap: 6px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .showcase-filters button span {
-    font-size: 7px;
+    font-size: 11px;
   }
   .showcase-total {
     padding-top: 12px;
-    font-size: 7px;
+    font-size: 11px;
     gap: 4px;
   }
   .showcase-status-dot {
@@ -654,7 +650,7 @@
     margin-bottom: 21px;
   }
   .showcase-preview-topline {
-    font-size: 7px;
+    font-size: 11px;
     gap: 15px;
     min-height: 24px;
     padding-bottom: 10px;
@@ -673,7 +669,7 @@
     bottom: 12px;
     min-height: 36px;
     padding: 0 12px;
-    font-size: 9px;
+    font-size: 11px;
     gap: 12px;
   }
   .showcase-screen-link svg {
@@ -691,7 +687,7 @@
   .showcase-project-copy p {
     margin-top: 10px;
     min-height: 44px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.8;
   }
   .showcase-project-links {
@@ -702,18 +698,18 @@
     margin-top: 19px;
   }
   .showcase-project-links a {
-    font-size: 11px;
+    font-size: 13px;
     gap: 8px;
   }
   .showcase-project-links a.showcase-code-link {
-    font-size: 10px;
+    font-size: 12px;
   }
   .showcase-stack {
     margin-top: 20px;
     min-height: 22px;
   }
   .showcase-stack li {
-    font-size: 8px;
+    font-size: 11px;
     letter-spacing: 0.04em;
   }
   .showcase-stack li + li::before {
@@ -725,7 +721,7 @@
     gap: 15px;
   }
   .showcase-navigation-label {
-    font-size: 8px;
+    font-size: 11px;
     max-width: 90px;
     line-height: 1.7;
   }
@@ -737,7 +733,7 @@
     height: 38px;
   }
   .showcase-position {
-    font-size: 11px;
+    font-size: 13px;
     min-width: 45px;
   }
 }
@@ -759,5 +755,49 @@
   .showcase-screen:hover img,
   .project-index-item[aria-selected="true"] .project-index-arrow {
     transform: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .showcase-toolbar {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .showcase-filters {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .showcase-filters button {
+    flex: 1 0 auto;
+    justify-content: center;
+    font-size: 12px;
+    min-height: 40px;
+    padding: 0 5px;
+    gap: 6px;
+  }
+  .showcase-total {
+    padding: 0;
+    font-size: 12px;
+  }
+  .showcase-preview-topline span:last-child {
+    opacity: 1;
+  }
+  .showcase-project-copy p {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .showcase-project-links a,
+  .showcase-project-links a.showcase-code-link {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .showcase-filters button span {
+    display: none;
+  }
+  .showcase-filters button {
+    font-size: 12px;
+    padding: 0 7px;
   }
 }

@@ -27,7 +27,7 @@ export const createAvatar = async (): Promise<AvatarModel> => {
   const eyes: EyeRig[] = [];
   const lids: THREE.Mesh[] = [];
   const appearance = { value: 0 };
-  const clayColor = { value: new THREE.Color("#9baa84") };
+  const clayColor = { value: new THREE.Color("#bfc5ce") };
   const back = group.getObjectByName("AvatarBack");
   const backColors =
     back instanceof THREE.Mesh && back.geometry.getAttribute("color")

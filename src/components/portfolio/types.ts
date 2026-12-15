@@ -1,26 +1,24 @@
 import type { ReactNode, RefObject } from "react";
 
 export type Locale = "es" | "en" | "pt";
-export const navigationSections = ["work", "laboratorio", "about", "experience"] as const;
+export const navigationSections = [
+  "laboratorio",
+  "work",
+  "about",
+  "experience",
+] as const;
 export type ProjectFilter = "all" | "web" | "app";
 export type Finish = "natural" | "clay";
 
 export interface Copy {
   nav: Record<(typeof navigationSections)[number], string>;
   contact: string;
-  availability: string;
   discipline: string;
-  heroTop: string;
-  heroBottom: string;
   intro: string;
   viewWork: string;
   cv: string;
-  explore: string;
+  watch: string;
   sculpture: string;
-  pause: string;
-  play: string;
-  chrome: string;
-  acid: string;
   home: string;
   now: string;
   workLabel: string;

@@ -10,7 +10,7 @@ export const ContactSectionTA = ({ copy }: { copy: Copy }) => {
     <footer id="contact" className="contact-section section-shell">
       <RevealTA>
         <p className="eyebrow">
-          <span className="section-number">05</span>
+          <span className="section-number">06</span>
           {copy.contactLabel}
         </p>
         <a className="contact-heading" href={`mailto:${email}`}>
@@ -54,7 +54,7 @@ export const ContactSectionTA = ({ copy }: { copy: Copy }) => {
       </RevealTA>
       <div className="footer-line">
         <a className="wordmark" href="#home">
-          sebaz<span className="wordmark-dot">®</span>
+          sebaz<span className="wordmark-dot">.</span>
         </a>
         <p>
           © {new Date().getFullYear()} · {copy.made}

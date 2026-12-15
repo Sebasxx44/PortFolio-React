@@ -1,0 +1,409 @@
+.section-shell.capabilities {
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(48px, 5.8vw, 100px) clamp(40px, 4vw, 66px);
+  scroll-margin-top: -32px;
+}
+.capabilities:focus {
+  outline: none;
+}
+.cinema,
+.cinema-credit {
+  width: min(100%, max(740px, calc((100svh - 214px) * 16 / 9)));
+  margin-inline: auto;
+}
+.cinema-head,
+.cinema-actions,
+.cinema-actions button,
+.cinema-credit,
+.cinema-credit a,
+.cinema-credit > span {
+  display: flex;
+  align-items: center;
+}
+.cinema-head {
+  justify-content: space-between;
+  gap: 26px;
+  margin-bottom: clamp(22px, 2.1vw, 36px);
+}
+.cinema-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 610 clamp(34px, 3.42vw, 62px)/1.02 var(--display);
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+.cinema-head h2 span {
+  color: var(--accent);
+}
+.cinema-tools {
+  width: 270px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.cinema-actions {
+  gap: 4px;
+  justify-content: flex-end;
+}
+.cinema-actions button {
+  font-size: 17px;
+  height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transition:
+    color 0.2s,
+    background 0.2s;
+  border-radius: 6px;
+}
+.cinema-actions svg {
+  flex: none;
+}
+.cinema-actions .audio-control {
+  justify-content: center;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 10px;
+  margin-right: 7px;
+  padding-inline: 15px;
+  font-size: 15px;
+  font-weight: 540;
+}
+.audio-control svg {
+  color: var(--accent-text);
+  font-size: 18px;
+}
+.cinema-actions .caption-toggle {
+  font-weight: 660;
+  font-size: 14px;
+}
+.caption-toggle[aria-pressed="true"] {
+  color: var(--accent-text);
+}
+.cinema-actions button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.cinema-stage {
+  position: relative;
+  background: #0b0d11;
+  aspect-ratio: 16/9;
+}
+.vertical .cinema-stage {
+  aspect-ratio: 9/16;
+  width: min(100%, max(180px, (100svh - var(--film-space)) * 9 / 16));
+  margin-inline: auto;
+}
+.cinema-stage video {
+  cursor: pointer;
+  display: block;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cinema-stage video::cue {
+  font-family: "Instrument Sans Variable", system-ui, sans-serif;
+  color: white;
+  background: rgb(8 9 11 / 90%);
+}
+.resume-film {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(54px, 6vw, 84px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff5;
+  color: var(--ink);
+  font-size: 26px;
+  display: grid;
+  place-items: center;
+  background: rgb(10 12 17 / 0.82);
+}
+.resume-film svg {
+  margin-left: 3px;
+  fill: currentColor;
+}
+.cinema-credit {
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 16px;
+}
+.cinema-credit strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.cinema-credit > span {
+  gap: 14px;
+}
+.cinema-credit > span span {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.cinema-credit a {
+  gap: 8px;
+  flex-shrink: 0;
+  padding-block: 6px;
+  color: var(--ink);
+}
+.cinema-credit a svg {
+  color: var(--accent-text);
+  font-size: 18px;
+}
+.cinema-credit a:hover {
+  color: var(--accent-text);
+}
+/* Leave the original frame in flow, including during the return animation. */
+.cinema-stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #060709;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 420ms ease,
+    visibility 0s 420ms;
+}
+.cinema.expanded .cinema-stage::before {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 640ms ease;
+}
+.cinema.expanded .cinema-head h2 {
+  visibility: hidden;
+}
+.cinema-edges {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1000;
+  transition: opacity 250ms ease;
+}
+.cinema.expanded .cinema-edges {
+  opacity: 1;
+  transition: opacity 480ms 220ms ease;
+}
+.cinema.expanded video {
+  position: fixed;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1001;
+}
+.cinema.expanded .resume-film {
+  position: fixed;
+  z-index: 1002;
+}
+.cinema.expanded .cinema-actions {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 1003;
+  width: max-content;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: rgb(12 15 21 / 82%);
+  backdrop-filter: blur(16px);
+  transition:
+    opacity 240ms,
+    transform 240ms ease;
+  animation: cinema-controls-in 350ms ease-out;
+}
+@keyframes cinema-controls-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.cinema.expanded .audio-control {
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.cinema.expanded .audio-control span {
+  display: none;
+}
+.cinema[data-idle] .cinema-actions:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+.cinema[data-idle] video {
+  cursor: none;
+}
+@media (max-width: 1040px) {
+  .cinema,
+  .cinema-credit {
+    width: 100%;
+  }
+  .cinema-head h2 {
+    font-size: clamp(31px, 3.35vw, 39px);
+  }
+  .cinema-tools {
+    width: 252px;
+  }
+  .cinema-actions .audio-control {
+    font-size: 14px;
+    gap: 8px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 820px) {
+  .cinema-head {
+    flex-direction: column;
+    align-items: start;
+    gap: 20px;
+  }
+  .cinema-head h2 {
+    font-size: clamp(33px, 7vw, 48px);
+  }
+  .cinema-tools {
+    width: max-content;
+  }
+  .cinema-credit {
+    font-size: 13px;
+  }
+  .cinema-credit > span {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .cinema-credit > span span {
+    border: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 660px) {
+  .section-shell.capabilities {
+    scroll-margin-top: -24px;
+    padding-block: 44px 36px;
+  }
+  .cinema-head {
+    margin-bottom: 18px;
+    gap: 15px;
+  }
+  .cinema-tools,
+  .cinema-actions {
+    width: 100%;
+  }
+  .cinema-actions .audio-control {
+    margin-right: auto;
+  }
+  .cinema-credit {
+    font-size: 12px;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .cinema-credit > span span {
+    max-width: 24ch;
+    line-height: 1.4;
+  }
+  .cinema-credit a {
+    font-size: 13px;
+    gap: 4px;
+    padding-top: 0;
+  }
+}
+@media (min-width: 821px) and (max-height: 800px) {
+  .section-shell.capabilities {
+    padding-block: 35px 42px;
+  }
+  .cinema-head h2 {
+    font-size: clamp(34px, 3vw, 45px);
+  }
+  .cinema-head {
+    margin-bottom: 24px;
+  }
+}
+.cinema.vertical,
+.cinema.vertical + .cinema-credit {
+  --film-space: 260px;
+  width: min(100%, max(420px, (100svh - var(--film-space)) * 9 / 16));
+}
+@media (orientation: portrait) {
+  .section-shell.capabilities {
+    padding-top: 26px;
+  }
+  .cinema-head {
+    flex-direction: column;
+    align-items: start;
+    margin-bottom: 18px;
+    gap: 15px;
+  }
+  .cinema-head h2 {
+    font-size: clamp(33px, 5vw, 42px);
+  }
+  .cinema-tools,
+  .cinema-actions {
+    width: 100%;
+  }
+  .cinema-actions .audio-control {
+    margin-right: auto;
+  }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .section-shell.capabilities {
+    padding-top: 20px;
+  }
+  .cinema.vertical {
+    --film-space: 224px;
+  }
+  .cinema-head {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .cinema-head h2 {
+    font-size: 30px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .section-shell.capabilities {
+    padding-block: 12px 18px;
+  }
+  .cinema,
+  .cinema-credit {
+    width: min(100%, max(320px, (100svh - 120px) * 16 / 9));
+  }
+  .cinema-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cinema-head h2 {
+    font-size: clamp(20px, min(3vw, 6.5svh), 32px);
+  }
+  .cinema-tools {
+    width: 140px;
+  }
+  .cinema-actions .audio-control {
+    width: 44px;
+    margin: 0;
+    padding: 0;
+  }
+  .audio-control span {
+    display: none;
+  }
+  .cinema-credit {
+    margin-top: 10px;
+  }
+}

@@ -1,141 +1,577 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { Locale } from "../types";
-import { FlowMap } from "./FlowMap";
-import { useStudioPlayback } from "./useStudioPlayback";
 import {
-  chapterIndex,
-  sourceCode,
-  sites,
-  chapterSite,
-  galleryPosition,
-  immersion,
-  interval,
-  smooth,
-  visualTime,
-  words,
-} from "./flowScenes";
-import "./flow-lab.css";
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  FiArrowUpRight,
+  FiMaximize,
+  FiMinimize,
+  FiPause,
+  FiPlay,
+  FiVolume2,
+  FiVolumeX,
+} from "react-icons/fi";
+import { projects } from "../content";
+import type { Locale } from "../types";
+import "./film-player.css";
 
-export function FlowLab({
-  locale,
-  onLocaleChange,
-  standalone = false,
-}: {
-  locale: Locale;
-  onLocaleChange?: (value: Locale) => void;
-  standalone?: boolean;
-}) {
-  const region = useRef<HTMLElement>(null);
-  const { progress, status, skip } = useStudioPlayback(region);
-  const replay = standalone && status === "complete";
-  const [reduced, setReduced] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+const text = {
+  es: {
+    title: "Podemos hacer esto",
+    highlight: "posible.",
+    overview:
+      "Una landing 3D conectada a una API, un dashboard de ventas, consultas SQL con funciones de ventana, análisis con IA y un despliegue gradual con pruebas automatizadas.",
+    note: "Demostración con datos simulados",
+    visit: "Visitar la landing",
+    sound: "Activar sonido",
+    mute: "Silenciar",
+    pause: "Pausar",
+    play: "Reproducir",
+    full: "Pantalla completa",
+    restore: "Salir de pantalla completa",
+  },
+  en: {
+    title: "We can make this",
+    highlight: "happen.",
+    overview:
+      "A 3D landing page connected to an API, a sales dashboard, SQL window functions, AI analysis and a gradual rollout with automated testing.",
+    note: "Demo with simulated data",
+    visit: "Visit the landing page",
+    sound: "Sound on",
+    mute: "Mute",
+    pause: "Pause",
+    play: "Play",
+    full: "Fullscreen",
+    restore: "Exit fullscreen",
+  },
+  pt: {
+    title: "Podemos tornar isso",
+    highlight: "possível.",
+    overview:
+      "Uma landing page 3D conectada a uma API, um painel de vendas, funções de janela em SQL, análise com IA e implantação gradual com testes automatizados.",
+    note: "Demonstração com dados simulados",
+    visit: "Visitar a landing page",
+    sound: "Ativar som",
+    mute: "Silenciar",
+    pause: "Pausar",
+    play: "Reproduzir",
+    full: "Tela cheia",
+    restore: "Sair da tela cheia",
+  },
+};
+const project = projects.find((p) => p.id === "orbit")!;
+const languages = { es: "Español", en: "English", pt: "Português" };
+const captionLabels = { es: "Subtítulos", en: "Subtitles", pt: "Legendas" };
+const portraitScreen = "(orientation: portrait)";
+const reducedMotion = "(prefers-reduced-motion: reduce)";
+const dwell = 3000;
+const watchThreshold = 0.7;
+type Screen = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+// Animate the picture inside its letterbox, keeping the same video and decoder.
+function movePicture(v: HTMLVideoElement, from: DOMRect, opening: boolean) {
+  if (!v.animate || !v.videoHeight || window.matchMedia(reducedMotion).matches)
+    return;
+  const to = v.getBoundingClientRect();
+  const ratio = v.videoWidth / v.videoHeight;
+  const width = (r: DOMRect) => Math.min(r.width, r.height * ratio);
+  if (!width(to) || !width(from)) return;
+  const x = from.left - to.left + (from.width - to.width) / 2;
+  const y = from.top - to.top + (from.height - to.height) / 2;
+  const scale = width(from) / width(to);
+  return v.animate(
+    [
+      { transform: `translate(${x}px,${y}px) scale(${scale})`, zIndex: 1001 },
+      { transform: "none", zIndex: 1001 },
+    ],
+    {
+      duration: opening ? 810 : 490,
+      easing: opening
+        ? "cubic-bezier(.2,.8,.2,1)"
+        : "cubic-bezier(.25,.8,.25,1)",
+    },
   );
-  const copy = words[locale],
-    index = chapterIndex(progress);
-  const galleryIndex = Math.round(galleryPosition(progress));
-  const entry = immersion(visualTime(progress, reduced));
-  const dive = entry?.amount || 0;
-  const paper = entry?.device === "menu" ? smooth(interval(dive, 0.7, 1)) : 0;
+}
+
+function start(video: HTMLVideoElement) {
+  // Some browsers require a direct gesture to resume with audio.
+  void video.play().catch((e: DOMException) => {
+    if (e.name === "NotAllowedError" && !video.muted) {
+      video.muted = true;
+      void video.play().catch(() => {});
+    }
+  });
+}
+
+// Extend the colors at the edge of the frame into any unused screen space.
+// A small canvas keeps the text and controls in the actual film pixel-sharp.
+function useEdgeColors(
+  media: React.RefObject<Screen | null>,
+  visible: boolean,
+) {
+  const edges = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const pref = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(pref.matches);
-    pref.addEventListener("change", update);
-    return () => pref.removeEventListener("change", update);
+    const video = media.current;
+    if (!visible || !video || !video.requestVideoFrameCallback) return;
+    const canvas = edges.current;
+    const context = canvas?.getContext("2d", { alpha: false });
+    if (!canvas || !context) return;
+    let frame = 0;
+    const paint = () => {
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (w && h && video.readyState >= 2) {
+        const ratio = window.innerWidth / window.innerHeight;
+        if (Math.abs(ratio - w / h) < 0.002) return;
+        const above = ratio < w / h;
+        const dx = above ? 0 : 12;
+        const dy = above ? 12 : 0;
+        const sw = above ? w : 4;
+        const sh = above ? 4 : h;
+        for (const side of [0, 1]) {
+          context.drawImage(
+            video,
+            side * (w - sw),
+            side * (h - sh),
+            sw,
+            sh,
+            side * dx,
+            side * dy,
+            24 - dx,
+            24 - dy,
+          );
+        }
+      }
+    };
+    const draw = () => {
+      paint();
+      frame = video.requestVideoFrameCallback(draw);
+    };
+    draw();
+    window.addEventListener("resize", paint);
+    return () => {
+      video.cancelVideoFrameCallback(frame);
+      window.removeEventListener("resize", paint);
+    };
+  }, [visible, media]);
+  return edges;
+}
+
+export function FlowLab({ locale }: { locale: Locale }) {
+  const copy = text[locale];
+  const section = useRef<HTMLElement>(null);
+  const media = useRef<Screen>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const intent = useRef<"auto" | "play" | "pause">("auto");
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [nativeFull, setNativeFull] = useState(false);
+  const [immersive, setImmersive] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const full = nativeFull || immersive;
+  const edges = useEdgeColors(media, full);
+  const previousFrame = useRef<DOMRect | undefined>(undefined);
+  const viewed = useRef(false);
+  const [portrait, setPortrait] = useState(
+    () => window.matchMedia(portraitScreen).matches,
+  );
+  const lastTime = useRef(0);
+  const [subtitlePrefs, setSubtitlePrefs] = useState<
+    Partial<Record<Locale, boolean>>
+  >({});
+  const captions = subtitlePrefs[locale] ?? locale !== "es";
+  const sound = muted ? copy.sound : copy.mute;
+  const toggle = () => {
+    const v = media.current;
+    if (!v) return;
+    intent.current = v.paused ? "play" : "pause";
+    if (v.paused) start(v);
+    else v.pause();
+  };
+  const audio = () => {
+    const v = media.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+    if (!v.muted && v.paused) {
+      intent.current = "play";
+      start(v);
+    }
+  };
+  const fitViewport = useCallback((open: boolean) => {
+    previousFrame.current = media.current?.getBoundingClientRect();
+    setImmersive(open);
   }, []);
+  useLayoutEffect(() => {
+    const v = media.current;
+    const from = previousFrame.current;
+    previousFrame.current = undefined;
+    if (!v || !from) return;
+    const animation = movePicture(v, from, immersive);
+    return () => animation?.cancel();
+  }, [immersive]);
+  const expand = async () => {
+    const screen = stage.current;
+    const v = media.current;
+    if (!screen || !v) return;
+    viewed.current = true;
+    if (immersive) {
+      fitViewport(false);
+      return;
+    }
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    try {
+      if (document.fullscreenEnabled) {
+        await screen.requestFullscreen();
+        return;
+      }
+      if (v.webkitEnterFullscreen) {
+        v.webkitEnterFullscreen();
+        return;
+      }
+    } catch {
+      /* Embedded browsers can limit native fullscreen. */
+    }
+    fitViewport(true);
+  };
+
+  useEffect(() => {
+    if (!full || !playing) {
+      setIdle(false);
+      return;
+    }
+    let timer: number;
+    const reveal = () => {
+      setIdle(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIdle(true), 1500);
+    };
+    reveal();
+    window.addEventListener("pointermove", reveal);
+    window.addEventListener("click", reveal);
+    window.addEventListener("keydown", reveal);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointermove", reveal);
+      window.removeEventListener("click", reveal);
+      window.removeEventListener("keydown", reveal);
+    };
+  }, [full, playing]);
+
+  useEffect(() => {
+    if (!immersive) return;
+    // Keep the page scrollable. A swipe or wheel continues into the next section.
+    const top = window.scrollY;
+    const leave = () => fitViewport(false);
+    const scroll = () => {
+      if (Math.abs(window.scrollY - top) > 6) leave();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") leave();
+      if (
+        event.key === "Tab" &&
+        !stage.current?.contains(document.activeElement)
+      ) {
+        event.preventDefault();
+        stage.current?.querySelector("button")?.focus({ preventScroll: true });
+      }
+    };
+    const focus = (event: FocusEvent) => {
+      // A tap on the picture focuses the section in browsers that do not
+      // expose a tab stop on videos without native controls.
+      if (
+        event.target !== section.current &&
+        !stage.current?.contains(event.target as Node)
+      )
+        leave();
+    };
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("keydown", key);
+    window.addEventListener("focusin", focus);
+    window.addEventListener("popstate", leave);
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("focusin", focus);
+      window.removeEventListener("popstate", leave);
+    };
+  }, [immersive, fitViewport]);
+  useEffect(() => {
+    const v = media.current;
+    if (v)
+      for (const tr of Array.from(v.textTracks)) {
+        tr.mode = captions && tr.language === locale ? "showing" : "disabled";
+      }
+  }, [locale, captions, portrait]);
+  useEffect(() => {
+    const screen = window.matchMedia(portraitScreen);
+    const resize = () => {
+      if (!media.current || document.fullscreenElement) return;
+      lastTime.current = media.current.currentTime;
+      setPortrait(screen.matches);
+    };
+    const fullscreen = () => {
+      setNativeFull(document.fullscreenElement === stage.current);
+      if (!document.fullscreenElement && screen.matches !== portrait) resize();
+    };
+    document.addEventListener("fullscreenchange", fullscreen);
+    screen.addEventListener("change", resize);
+    return () => {
+      document.removeEventListener("fullscreenchange", fullscreen);
+      screen.removeEventListener("change", resize);
+    };
+  }, [portrait]);
+
+  useEffect(() => {
+    const v = media.current;
+    if (!v) return;
+    const reduced = window.matchMedia(reducedMotion);
+    let visible = false;
+    let centered = false;
+    let running = false;
+    let timer: number | undefined;
+    // Count contiguous playback, excluding buffering, seeking and background tabs.
+    const watching = () =>
+      centered &&
+      running &&
+      !v.paused &&
+      !document.hidden &&
+      !viewed.current &&
+      !reduced.matches &&
+      !document.fullscreenElement;
+    const cancel = () => {
+      window.clearTimeout(timer);
+      timer = undefined;
+    };
+    const watch = () => {
+      if (!watching()) return cancel();
+      if (timer !== undefined) return;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (!watching()) return;
+        viewed.current = true;
+        fitViewport(true);
+      }, dwell);
+    };
+    const resume = () => {
+      running = true;
+      watch();
+    };
+    const suspend = () => {
+      running = false;
+      cancel();
+    };
+    const sync = () => {
+      const shouldPlay =
+        intent.current === "play" ||
+        (intent.current === "auto" && !reduced.matches);
+      if (!visible || document.hidden || !shouldPlay) v.pause();
+      else if (v.paused) start(v);
+      watch();
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.45) visible = true;
+        if (entry.intersectionRatio < 0.14) {
+          visible = false;
+          viewed.current = false;
+        }
+        centered = entry.intersectionRatio >= watchThreshold;
+        sync();
+      },
+      { threshold: [0.14, 0.45, watchThreshold] },
+    );
+    const fromCover = (ev: MouseEvent) => {
+      if (
+        ev.button ||
+        ev.altKey ||
+        ev.ctrlKey ||
+        ev.metaKey ||
+        ev.shiftKey ||
+        !(ev.target instanceof Element) ||
+        !ev.target.closest("[data-open-showcase]")
+      )
+        return;
+      ev.preventDefault();
+      if (location.hash !== "#laboratorio")
+        history.pushState(null, "", "#laboratorio");
+      section.current?.scrollIntoView({ behavior: "instant" });
+      section.current?.focus({ preventScroll: true });
+      intent.current = "play";
+      viewed.current = false;
+      suspend();
+      lastTime.current = 0;
+      v.currentTime = 0;
+      v.muted = false;
+      setMuted(false);
+      start(v);
+    };
+    observer.observe(v);
+    v.addEventListener("playing", resume);
+    v.addEventListener("waiting", suspend);
+    v.addEventListener("seeking", suspend);
+    v.addEventListener("pause", suspend);
+    reduced.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("click", fromCover);
+    return () => {
+      cancel();
+      observer.disconnect();
+      v.removeEventListener("playing", resume);
+      v.removeEventListener("waiting", suspend);
+      v.removeEventListener("seeking", suspend);
+      v.removeEventListener("pause", suspend);
+      reduced.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("click", fromCover);
+      v.pause();
+    };
+  }, [portrait, fitViewport]);
+  const slug = portrait ? "orbit-vertical" : "orbit";
   return (
-    <>
-      <section
-        id="laboratorio"
-        className="journey-lab"
-        ref={region}
-        lang={locale}
-        aria-labelledby="journey-heading"
+    <section
+      className="section-shell capabilities"
+      id="laboratorio"
+      ref={section}
+      tabIndex={-1}
+      aria-labelledby="section-heading-01"
+      aria-describedby="capabilities-overview"
+    >
+      <p id="capabilities-overview" className="sr-only">
+        {copy.overview}
+      </p>
+      <div
+        ref={stage}
+        className={
+          "cinema" + (full ? " expanded" : "") + (portrait ? " vertical" : "")
+        }
+        data-idle={(full && idle && playing) || undefined}
       >
-        <div
-          className="journey-pin"
-          data-beat={index}
-          data-paper={paper > 0 || undefined}
-          style={
-            {
-              "--paper": paper,
-              "--paper-mix": paper * 100 + "%",
-            } as CSSProperties
-          }
-        >
-          <FlowMap progress={progress} reduced={reduced} locale={locale} />
-          <header className="journey-mast">
-            <div className="journey-identity">
-              <span className="journey-brand" aria-hidden="true">
-                sebaz<sup>®</sup>
-              </span>
-              <i />
-              <h2 id="journey-heading">{copy.name}</h2>
-            </div>
-            <div className="journey-mast-actions">
+        <div className="cinema-head">
+          <h2 id="section-heading-01">
+            {copy.title} <span>{copy.highlight}</span>
+          </h2>
+          <div className="cinema-tools">
+            <div className="cinema-actions">
               <button
                 type="button"
-                className="journey-skip-control"
-                onClick={() => skip.current?.()}
-                aria-label={replay ? copy.replay : copy.skip}
+                className="audio-control"
+                title={sound}
+                aria-label={sound}
+                onClick={audio}
               >
-                {replay ? copy.replay : copy.skipShort}
+                {muted ? <FiVolumeX /> : <FiVolume2 />}
+                <span>{sound}</span>
               </button>
-              {onLocaleChange && (
-                <select
-                  className="journey-locale"
-                  aria-label={locale === "en" ? "Language" : "Idioma"}
-                  value={locale}
-                  onChange={(e) => onLocaleChange(e.target.value as Locale)}
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? copy.pause : copy.play}
+                title={playing ? copy.pause : copy.play}
+              >
+                {playing ? <FiPause /> : <FiPlay />}
+              </button>
+              {full && (
+                <button
+                  type="button"
+                  className="caption-toggle"
+                  aria-label={captionLabels[locale]}
+                  aria-pressed={captions}
+                  onClick={() =>
+                    setSubtitlePrefs({ ...subtitlePrefs, [locale]: !captions })
+                  }
                 >
-                  <option value="es">ES</option>
-                  <option value="en">EN</option>
-                  <option value="pt">PT</option>
-                </select>
+                  CC
+                </button>
               )}
+              <button
+                type="button"
+                onClick={expand}
+                aria-label={full ? copy.restore : copy.full}
+                title={full ? copy.restore : copy.full}
+              >
+                {full ? <FiMinimize /> : <FiMaximize />}
+              </button>
             </div>
-          </header>
-          {index === 8 && (
-            <nav className="journey-sites" aria-label={copy.visit}>
-              {sites.map((site, i) => (
-                <a
-                  key={site.id}
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ "--link-accent": site.accent } as CSSProperties}
-                  data-featured={i === galleryIndex}
-                  aria-label={copy.open + " " + site.name}
-                >
-                  {site.name}
-                </a>
-              ))}
-            </nav>
+          </div>
+        </div>
+        <div className="cinema-stage">
+          <canvas
+            className="cinema-edges"
+            ref={edges}
+            width="24"
+            height="24"
+            aria-hidden="true"
+          />
+          <video
+            ref={media}
+            loop
+            muted={muted}
+            playsInline
+            preload="none"
+            disablePictureInPicture
+            src={`/media/${slug}.mp4?v=titanium`}
+            poster={`/media/${slug}.webp?v=titanium`}
+            aria-label={copy.overview}
+            onClick={(event) => {
+              const e = event.nativeEvent;
+              // The first tap on touchscreens reveals the controls.
+              if (
+                full &&
+                idle &&
+                "pointerType" in e &&
+                e.pointerType === "touch"
+              )
+                return;
+              toggle();
+            }}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+            onLoadedMetadata={(e) => {
+              if (lastTime.current > 0) {
+                e.currentTarget.currentTime = lastTime.current;
+                lastTime.current = 0;
+              }
+            }}
+          >
+            {Object.entries(languages).map(([lang, name]) => (
+              <track
+                key={lang}
+                kind="subtitles"
+                label={name}
+                srcLang={lang}
+                src={`/media/orbit-${lang}.vtt`}
+              />
+            ))}
+          </video>
+          {!playing && (
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={copy.play}
+              className="resume-film"
+            >
+              <FiPlay />
+            </button>
           )}
         </div>
-        <div className="journey-sr">
-          <ol>
-            {copy.chapters.map((entry, i) => (
-              <li key={entry[0]}>
-                <strong>
-                  {entry[0]}{" "}
-                  {chapterSite[i] >= 0 && "· " + sites[chapterSite[i]].name}
-                </strong>{" "}
-                {entry[1]}
-                {i === 2 && <pre>{sourceCode}</pre>}
-                {i === 8 && (
-                  <ul>
-                    {sites.map((site) => (
-                      <li key={site.id}>{site.name}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-      <div className="journey-exit" id="laboratorio-salida" tabIndex={-1} />
-    </>
+      </div>
+      <div className="cinema-credit">
+        <span>
+          <strong>ORBIT Audio</strong>
+          <span>{copy.note}</span>
+        </span>
+        <a href={project.url} target="_blank" rel="noreferrer">
+          {copy.visit} <FiArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+    </section>
   );
 }

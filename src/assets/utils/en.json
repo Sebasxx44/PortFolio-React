@@ -186,24 +186,24 @@
   "work_experience_title": "Work Experience",
   "workExp": [
     {
-      "title": "Senior fullstack developer - Software factory - CDITI Dosquebradas",
+      "title": "Senior full stack developer",
       "date": "11 - JUNE 2025 | PRESENT",
       "resp": [
-        "Senior Software Developer on SENA's Tayana project, participating in the design, development, and evolution of high-impact institutional platforms. I mainly work with Laravel and Nuxt to build modern web solutions, using PostgreSQL for database management and Docker for environments and containers."
+        "I work on Tayana at SENA, developing the interface, services and data layer."
       ]
     },
     {
-      "title": "Fullstack Developer - Suzuki Motor of Colombia",
+      "title": "Full stack developer",
       "date": "1 - OCTOBER 2023 | 1 - MAY 2025",
       "resp": [
-        "At Suzuki I worked on import and inventory systems across frontend and backend. I contributed features that optimized internal processes and strengthened my skills as a full stack developer."
+        "I worked on the frontend and backend of import and inventory systems at Suzuki Motor de Colombia."
       ]
     },
     {
-      "title": "Fullstack developer - Software factory - CDITI Dosquebradas",
+      "title": "Full stack developer",
       "date": "13 - JULY 2022 | 20 - SEPTEMBER 2023",
       "resp": [
-        "I joined a development team responsible for creating a complete information system for a non-profit foundation using Laravel and MySQL. The system centralized and managed information efficiently, improving data organization, accessibility, and security."
+        "My team and I built a system for a nonprofit to access and manage its information in one place."
       ]
     }
   ]

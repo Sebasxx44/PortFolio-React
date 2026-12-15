@@ -20,7 +20,7 @@ export const ExperienceSectionTA = ({
     <section id="experience" className="experience-section section-shell">
       <RevealTA>
         <ActionHeaderTA
-          number="03"
+          number="04"
           label={copy.experienceLabel}
           title={copy.experienceTitle}
         />

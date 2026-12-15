@@ -183,24 +183,24 @@
   "work_experience_title": "Experiência Laboral",
   "workExp": [
     {
-      "title": "Desenvolvedor fullstack sênior - Fábrica de software - CDITI Dosquebradas",
+      "title": "Desenvolvedor full stack sênior",
       "date": "11 - JUNHO 2025 | ATUALIDADE",
       "resp": [
-        "Desenvolvedor de Software Sênior no projeto Tayana do SENA, participando do design, desenvolvimento e evolução de plataformas institucionais de alto impacto. Trabalho principalmente com Laravel e Nuxt para construir soluções web modernas, usando PostgreSQL para gestão de bancos de dados e Docker para ambientes e contêineres."
+        "Desenvolvo a plataforma Tayana do SENA. Trabalho na interface, nos serviços e na gestão de dados do projeto."
       ]
     },
     {
-      "title": "Desenvolvedor Fullstack - Suzuki Motor de Colombia",
+      "title": "Desenvolvedor full stack",
       "date": "1 - OUTUBRO 2023 | 1 - MAIO 2025",
       "resp": [
-        "Na Suzuki participei do desenvolvimento de sistemas de importação e inventário, trabalhando no frontend e backend. Contribuí para funcionalidades que otimizaram processos internos e fortaleceram minhas habilidades como desenvolvedor full stack."
+        "Trabalhei no frontend e no backend dos sistemas de importação e estoque da Suzuki Motor de Colombia."
       ]
     },
     {
-      "title": "Desenvolvedor fullstack - Fábrica de software - CDITI Dosquebradas",
+      "title": "Desenvolvedor full stack",
       "date": "13 - JULHO 2022 | 20 - SETEMBRO 2023",
       "resp": [
-        "Fiz parte de uma equipe de desenvolvimento responsável por criar um sistema completo de informação para uma fundação sem fins lucrativos, usando Laravel e MySQL. O sistema centralizou e gerenciou informações com eficiência, melhorando organização, acessibilidade e segurança dos dados."
+        "Desenvolvi com minha equipe um sistema para uma fundação sem fins lucrativos consultar e gerenciar suas informações em um único lugar."
       ]
     }
   ]

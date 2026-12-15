@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.450
+ORBIT. Design web e produto em 3D.
+
+00:00:02.450 --> 00:00:05.800
+Uma landing page para configurar seus fones.
+
+00:00:05.800 --> 00:00:09.700
+A API conecta pagamentos, estoque e entregas.
+
+00:00:09.700 --> 00:00:14.170
+Com SQL, comparo as vendas semanais por canal.
+
+00:00:14.170 --> 00:00:19.700
+O painel mostra 300 pedidos e um crescimento de 25%.
+
+00:00:19.700 --> 00:00:22.860
+Pergunto à IA qual canal mais cresceu.
+
+00:00:22.860 --> 00:00:25.780
+O canal social cresceu 70%, de 60 para 102 pedidos.
+
+00:00:25.780 --> 00:00:29.630
+Testes automatizados, imagem Docker e teste de carga.
+
+00:00:29.630 --> 00:00:34.020
+Implantação gradual com monitoramento e reversão automática.
+
+00:00:34.020 --> 00:00:36.450
+A nova versão está em produção.
+
+00:00:36.450 --> 00:00:40.000
+Podemos tornar isso possível.

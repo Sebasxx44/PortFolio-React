@@ -184,24 +184,24 @@
   "work_experience_title": "Experiencia Laboral",
   "workExp": [
     {
-      "title": "Desarrollador fullstack senior - Fábrica de software - CDITI Dosquebradas",
+      "title": "Desarrollador full stack sénior",
       "date": "11 - JUNIO DE 2025 | ACTUALIDAD",
       "resp": [
-        "Desarrollador de Software Senior en el proyecto Tayana del SENA, participando en el diseño, desarrollo y evolución de plataformas institucionales de alto impacto. Trabajo principalmente con Laravel y Nuxt para la construcción de soluciones web modernas, utilizando PostgreSQL para la gestión de bases de datos y Docker para la administración de entornos y contenedores."
+        "Desarrollo la plataforma Tayana del SENA. Trabajo en la interfaz, los servicios y la gestión de datos del proyecto."
       ]
     },
     {
-      "title": "Desarrollador fullstack - Suzuki Motor de Colombia",
+      "title": "Desarrollador full stack",
       "date": "1 - OCTUBRE DE 2023 | 1 - MAYO DE 2025",
       "resp": [
-        "En Suzuki participé en el desarrollo de sistemas de importaciones e inventario, trabajando en frontend y backend. Contribuí en la implementación de funcionalidades que optimizaron procesos internos y fortalecieron mis habilidades como desarrollador full stack."
+        "Participé en el desarrollo de los sistemas de importaciones e inventario de Suzuki Motor de Colombia, tanto en el frontend como en el backend."
       ]
     },
     {
-      "title": "Desarrollador fullstack - Fábrica de software - CDITI Dosquebradas",
+      "title": "Desarrollador full stack",
       "date": "13 - JULIO DE 2022 | 20 - SEPTIEMBRE DE 2023",
       "resp": [
-        "Formé parte de un equipo de desarrollo encargado de crear un sistema de información completo para una fundación sin ánimo de lucro, utilizando Laravel y MySQL. Este sistema fue diseñado para centralizar y gestionar eficientemente la información, mejorando la organización, accesibilidad y seguridad de los datos."
+        "Construí con mi equipo un sistema para que una fundación sin ánimo de lucro pudiera consultar y administrar su información en un solo lugar."
       ]
     }
   ]

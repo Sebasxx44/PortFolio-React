@@ -22,7 +22,7 @@ export const usePortfolio = (): { preferences: PortfolioPreferences } => {
   // Effects
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = "Sebaz — Sebastián Sánchez · Full Stack Developer";
+    document.title = `Sebaz — Sebastián Sánchez · ${copy[locale].discipline}`;
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute("content", copy[locale].intro);
