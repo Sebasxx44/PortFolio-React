@@ -30,6 +30,10 @@ const text = {
     mute: "Silenciar",
     pause: "Pausar",
     play: "Reproducir",
+    loading: "Cargando video…",
+    failed: "No se pudo reproducir el video.",
+    retry: "Reintentar",
+    open: "Abrir video",
     full: "Pantalla completa",
     restore: "Salir de pantalla completa",
   },
@@ -44,6 +48,10 @@ const text = {
     mute: "Mute",
     pause: "Pause",
     play: "Play",
+    loading: "Loading video…",
+    failed: "Couldn’t play the video.",
+    retry: "Try again",
+    open: "Open video",
     full: "Fullscreen",
     restore: "Exit fullscreen",
   },
@@ -58,6 +66,10 @@ const text = {
     mute: "Silenciar",
     pause: "Pausar",
     play: "Reproduzir",
+    loading: "Carregando vídeo…",
+    failed: "Não foi possível reproduzir o vídeo.",
+    retry: "Tentar novamente",
+    open: "Abrir vídeo",
     full: "Tela cheia",
     restore: "Sair da tela cheia",
   },
@@ -70,6 +82,7 @@ const reducedMotion = "(prefers-reduced-motion: reduce)";
 const dwell = 3000;
 const watchThreshold = 0.7;
 type Screen = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+type Playback = "paused" | "loading" | "slow" | "playing" | "error";
 
 // Animate the picture inside its letterbox, keeping the same video and decoder.
 function movePicture(v: HTMLVideoElement, from: DOMRect, opening: boolean) {
@@ -94,16 +107,6 @@ function movePicture(v: HTMLVideoElement, from: DOMRect, opening: boolean) {
         : "cubic-bezier(.25,.8,.25,1)",
     },
   );
-}
-
-function start(video: HTMLVideoElement) {
-  // Some browsers require a direct gesture to resume with audio.
-  void video.play().catch((e: DOMException) => {
-    if (e.name === "NotAllowedError" && !video.muted) {
-      video.muted = true;
-      void video.play().catch(() => {});
-    }
-  });
 }
 
 // Extend the colors at the edge of the frame into any unused screen space.
@@ -166,7 +169,10 @@ export function FlowLab({ locale }: { locale: Locale }) {
   const media = useRef<Screen>(null);
   const stage = useRef<HTMLDivElement>(null);
   const intent = useRef<"auto" | "play" | "pause">("auto");
-  const [playing, setPlaying] = useState(false);
+  const [playback, setPlayback] = useState<Playback>("paused");
+  const playing = playback === "playing";
+  const loading = playback === "loading" || playback === "slow";
+  const canRetry = playback === "error" || playback === "slow";
   const [muted, setMuted] = useState(true);
   const [nativeFull, setNativeFull] = useState(false);
   const [immersive, setImmersive] = useState(false);
@@ -179,6 +185,46 @@ export function FlowLab({ locale }: { locale: Locale }) {
     () => window.matchMedia(portraitScreen).matches,
   );
   const lastTime = useRef(0);
+  const attempt = useRef<Promise<void> | null>(null);
+  const start = useCallback(
+    (v: HTMLVideoElement, reason: "auto" | "tap" | "retry" = "tap") => {
+      if (reason === "retry" && v.currentTime > 0)
+        lastTime.current = v.currentTime;
+      if (reason === "retry" || v.error) v.load();
+      if (v.paused || reason === "retry") setPlayback("loading");
+      // Keep play() in the tap handler. A pending request can outlive a retry.
+      const play = () => {
+        const request = v.play();
+        attempt.current = request;
+        void request.catch((e: DOMException) => {
+          if (request !== attempt.current) return;
+          if (e.name === "NotAllowedError" && !v.muted) {
+            v.muted = true;
+            setMuted(true);
+            play();
+            return;
+          }
+          if (
+            e.name === "AbortError" ||
+            (e.name === "NotAllowedError" && reason === "auto")
+          ) {
+            if (v.paused && !v.error) setPlayback("paused");
+            return;
+          }
+          intent.current = "pause";
+          setPlayback("error");
+        });
+      };
+      play();
+    },
+    [],
+  );
+  useEffect(() => {
+    if (playback !== "loading") return;
+    // Offer recovery without interrupting a slow but healthy download.
+    const timer = window.setTimeout(() => setPlayback("slow"), 8000);
+    return () => window.clearTimeout(timer);
+  }, [playback]);
   const [subtitlePrefs, setSubtitlePrefs] = useState<
     Partial<Record<Locale, boolean>>
   >({});
@@ -187,9 +233,16 @@ export function FlowLab({ locale }: { locale: Locale }) {
   const toggle = () => {
     const v = media.current;
     if (!v) return;
-    intent.current = v.paused ? "play" : "pause";
-    if (v.paused) start(v);
+    const play = v.paused || playback === "error";
+    intent.current = play ? "play" : "pause";
+    if (play) start(v, playback === "error" ? "retry" : "tap");
     else v.pause();
+  };
+  const retry = () => {
+    const v = media.current;
+    if (!v) return;
+    intent.current = "play";
+    start(v, "retry");
   };
   const audio = () => {
     const v = media.current;
@@ -360,6 +413,7 @@ export function FlowLab({ locale }: { locale: Locale }) {
       }, dwell);
     };
     const resume = () => {
+      setPlayback("playing");
       running = true;
       watch();
     };
@@ -372,7 +426,7 @@ export function FlowLab({ locale }: { locale: Locale }) {
         intent.current === "play" ||
         (intent.current === "auto" && !reduced.matches);
       if (!visible || document.hidden || !shouldPlay) v.pause();
-      else if (v.paused) start(v);
+      else if (v.paused) start(v, "auto");
       watch();
     };
     const observer = new IntersectionObserver(
@@ -407,7 +461,8 @@ export function FlowLab({ locale }: { locale: Locale }) {
       viewed.current = false;
       suspend();
       lastTime.current = 0;
-      v.currentTime = 0;
+      if (v.readyState >= HTMLMediaElement.HAVE_METADATA && v.currentTime > 0)
+        v.currentTime = 0;
       v.muted = false;
       setMuted(false);
       start(v);
@@ -421,6 +476,7 @@ export function FlowLab({ locale }: { locale: Locale }) {
     document.addEventListener("visibilitychange", sync);
     document.addEventListener("click", fromCover);
     return () => {
+      attempt.current = null;
       cancel();
       observer.disconnect();
       v.removeEventListener("playing", resume);
@@ -432,8 +488,10 @@ export function FlowLab({ locale }: { locale: Locale }) {
       document.removeEventListener("click", fromCover);
       v.pause();
     };
-  }, [portrait, fitViewport]);
+  }, [portrait, fitViewport, start]);
   const slug = portrait ? "orbit-vertical" : "orbit";
+  const videoUrl = `/media/${slug}.mp4?v=${portrait ? "mobile2" : "titanium"}`;
+  const playLabel = playing || loading ? copy.pause : copy.play;
   return (
     <section
       className="section-shell capabilities"
@@ -472,10 +530,10 @@ export function FlowLab({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 onClick={toggle}
-                aria-label={playing ? copy.pause : copy.play}
-                title={playing ? copy.pause : copy.play}
+                aria-label={playLabel}
+                title={playLabel}
               >
-                {playing ? <FiPause /> : <FiPlay />}
+                {playing || loading ? <FiPause /> : <FiPlay />}
               </button>
               {full && (
                 <button
@@ -516,10 +574,12 @@ export function FlowLab({ locale }: { locale: Locale }) {
             playsInline
             preload="none"
             disablePictureInPicture
-            src={`/media/${slug}.mp4?v=titanium`}
+            src={videoUrl}
             poster={`/media/${slug}.webp?v=titanium`}
             aria-label={copy.overview}
             onClick={(event) => {
+              // paused becomes false before the first frame is available.
+              if (loading) return;
               const e = event.nativeEvent;
               // The first tap on touchscreens reveals the controls.
               if (
@@ -531,8 +591,19 @@ export function FlowLab({ locale }: { locale: Locale }) {
                 return;
               toggle();
             }}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
+            onWaiting={(e) => {
+              if (!e.currentTarget.paused && !e.currentTarget.error)
+                setPlayback((s) => (s === "slow" ? s : "loading"));
+            }}
+            onPause={(e) => {
+              if (e.currentTarget.paused && !e.currentTarget.error)
+                setPlayback((s) => (s === "error" ? s : "paused"));
+            }}
+            onError={(e) => {
+              if (e.target !== e.currentTarget) return;
+              intent.current = "pause";
+              setPlayback("error");
+            }}
             onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
             onLoadedMetadata={(e) => {
               if (lastTime.current > 0) {
@@ -551,7 +622,7 @@ export function FlowLab({ locale }: { locale: Locale }) {
               />
             ))}
           </video>
-          {!playing && (
+          {playback === "paused" && (
             <button
               type="button"
               onClick={toggle}
@@ -560,6 +631,21 @@ export function FlowLab({ locale }: { locale: Locale }) {
             >
               <FiPlay />
             </button>
+          )}
+          {(loading || canRetry) && (
+            <div className="film-status">
+              <span role="status">{loading ? copy.loading : copy.failed}</span>
+              {canRetry && (
+                <div>
+                  <button type="button" onClick={retry}>
+                    {copy.retry}
+                  </button>
+                  <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+                    {copy.open} <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>

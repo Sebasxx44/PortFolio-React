@@ -112,11 +112,49 @@
   color: white;
   background: rgb(8 9 11 / 90%);
 }
-.resume-film {
+.resume-film,
+.film-status {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+}
+.film-status {
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgb(10 12 17 / 92%);
+  color: white;
+  font-size: 14px;
+  text-align: center;
+}
+.film-status > div,
+.film-status a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.film-status > div {
+  gap: 12px;
+  margin-top: 8px;
+}
+.film-status button,
+.film-status a {
+  min-height: 44px;
+  font-weight: 600;
+  color: inherit;
+}
+.film-status button {
+  padding-inline: 12px;
+  background: #fff;
+  color: #0b0d11;
+  border: 0;
+  border-radius: 6px;
+}
+.resume-film {
   width: clamp(54px, 6vw, 84px);
   aspect-ratio: 1;
   border-radius: 50%;
@@ -206,7 +244,8 @@
   height: 100dvh;
   z-index: 1001;
 }
-.cinema.expanded .resume-film {
+.cinema.expanded .resume-film,
+.cinema.expanded .film-status {
   position: fixed;
   z-index: 1002;
 }

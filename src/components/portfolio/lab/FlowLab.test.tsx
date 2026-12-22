@@ -36,9 +36,11 @@ beforeEach(() => {
   );
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
 });
 afterEach(() => {
   cleanup();
+  history.replaceState(null, "", "/");
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -48,6 +50,22 @@ const tick = (ms: number) =>
   act(() => {
     vi.advanceTimersByTime(ms);
   });
+function phone() {
+  portrait = true;
+  const { container } = render(
+    <>
+      <a data-open-showcase href="#laboratorio">
+        <span>Ver en acción</span>
+      </a>
+      <FlowLab locale="es" />
+    </>,
+  );
+  const section = container.querySelector<HTMLElement>("#laboratorio")!;
+  section.scrollIntoView = vi.fn();
+  const video = container.querySelector("video")!;
+  const open = () => fireEvent.click(screen.getByText("Ver en acción"));
+  return { video, open };
+}
 function playback(ratio = 1) {
   vi.useFakeTimers();
   const { container } = render(<FlowLab locale="es" />);
@@ -62,6 +80,77 @@ function playback(ratio = 1) {
 }
 
 describe("Capabilities", () => {
+  it("starts with sound on the cover tap and ignores picture taps until playing", () => {
+    vi.useFakeTimers();
+    const { video, open } = phone();
+    const seek = vi.spyOn(video, "currentTime", "set");
+    open();
+    expect(location.hash).toBe("#laboratorio");
+    expect(seek).not.toHaveBeenCalled();
+    expect(video.muted).toBe(false);
+    expect(video.playsInline).toBe(true);
+    expect(video.play).toHaveBeenCalledOnce();
+    Object.defineProperty(video, "paused", { value: false });
+    fireEvent.play(video);
+    fireEvent.waiting(video);
+    fireEvent.click(video);
+    expect(video.pause).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toMatch(/Cargando/);
+    tick(8000);
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
+    expect(video.load).not.toHaveBeenCalled();
+    fireEvent.playing(video);
+    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent.click(video);
+    expect(video.pause).toHaveBeenCalledOnce();
+  });
+  it("reloads failed media on request and recovers the playback position", () => {
+    const { video, open } = phone();
+    open();
+    video.currentTime = 5;
+    fireEvent.error(video.querySelector("track")!);
+    expect(screen.queryByText("Reintentar")).toBeNull();
+    fireEvent.error(video);
+    fireEvent.pause(video);
+    act(() => visibility(1));
+    expect(video.play).toHaveBeenCalledOnce();
+    expect(
+      screen.getByRole("link", { name: "Abrir video" }).getAttribute("href"),
+    ).toBe(video.getAttribute("src"));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(video.load).toHaveBeenCalledOnce();
+    expect(video.play).toHaveBeenCalledTimes(2);
+    video.currentTime = 0;
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(5);
+    fireEvent.playing(video);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+  it("retries muted when the browser blocks sound and offers recovery if still denied", async () => {
+    const { video, open } = phone();
+    vi.mocked(video.play).mockRejectedValue(
+      new DOMException("", "NotAllowedError"),
+    );
+    await act(async () => {
+      open();
+    });
+    expect(video.muted).toBe(true);
+    expect(video.play).toHaveBeenCalledTimes(2);
+    act(() => visibility(1));
+    expect(screen.getByText("Reintentar")).toBeTruthy();
+    expect(video.play).toHaveBeenCalledTimes(2);
+  });
+  it("keeps the play button when automatic playback is blocked", async () => {
+    const { video } = phone();
+    vi.mocked(video.play).mockRejectedValueOnce(
+      new DOMException("", "NotAllowedError"),
+    );
+    await act(async () => {
+      visibility(1);
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(document.querySelector(".resume-film")).not.toBeNull();
+  });
   it("plays the film in a loop in view without chapters, seek bar or timer", () => {
     const { container } = render(<FlowLab locale="es" />);
     const video = container.querySelector("video")!;
