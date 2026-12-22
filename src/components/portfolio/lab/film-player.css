@@ -130,6 +130,7 @@
   text-align: center;
 }
 .film-status > div,
+.film-direct a,
 .film-status a {
   display: flex;
   align-items: center;
@@ -142,10 +143,16 @@
   margin-top: 8px;
 }
 .film-status button,
+.film-direct a,
 .film-status a {
   min-height: 44px;
   font-weight: 600;
   color: inherit;
+}
+.film-direct a {
+  margin: 8px auto 0;
+  width: max-content;
+  color: var(--accent-light);
 }
 .film-status button {
   padding-inline: 12px;

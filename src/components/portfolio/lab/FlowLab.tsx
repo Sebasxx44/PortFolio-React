@@ -82,7 +82,8 @@ const reducedMotion = "(prefers-reduced-motion: reduce)";
 const dwell = 3000;
 const watchThreshold = 0.7;
 type Screen = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
-type Playback = "paused" | "loading" | "slow" | "playing" | "error";
+type Playback = "paused" | "loading" | "slow" | "playing" | "native" | "error";
+const chromeOnIPhone = /iPhone.*CriOS\//.test(navigator.userAgent);
 
 // Animate the picture inside its letterbox, keeping the same video and decoder.
 function movePicture(v: HTMLVideoElement, from: DOMRect, opening: boolean) {
@@ -186,8 +187,38 @@ export function FlowLab({ locale }: { locale: Locale }) {
   );
   const lastTime = useRef(0);
   const attempt = useRef<Promise<void> | null>(null);
+  const coverTap = useRef<number | null>(null);
+  const pause = useCallback((v: HTMLVideoElement) => {
+    coverTap.current = null;
+    attempt.current = null;
+    v.pause();
+  }, []);
+  const failed = useCallback((v: HTMLVideoElement, denied = false) => {
+    const tap = coverTap.current;
+    coverTap.current = null;
+    attempt.current = null;
+    intent.current = "pause";
+    setPlayback(denied ? "native" : "error");
+    // Chrome on iPhone can play the MP4 directly even when inline playback
+    // fails. Only follow the visitor's recent, explicit cover tap.
+    if (
+      tap !== null &&
+      performance.now() - tap < 5000 &&
+      !document.hidden &&
+      location.hash === "#laboratorio"
+    ) {
+      const bounds = v.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < window.innerHeight)
+        window.location.assign(v.src);
+    }
+  }, []);
   const start = useCallback(
-    (v: HTMLVideoElement, reason: "auto" | "tap" | "retry" = "tap") => {
+    (
+      v: HTMLVideoElement,
+      reason: "auto" | "tap" | "retry" | "cover" = "tap",
+    ) => {
+      coverTap.current =
+        chromeOnIPhone && reason === "cover" ? performance.now() : null;
       if (reason === "retry" && v.currentTime > 0)
         lastTime.current = v.currentTime;
       if (reason === "retry" || v.error) v.load();
@@ -196,28 +227,36 @@ export function FlowLab({ locale }: { locale: Locale }) {
       const play = () => {
         const request = v.play();
         attempt.current = request;
-        void request.catch((e: DOMException) => {
-          if (request !== attempt.current) return;
-          if (e.name === "NotAllowedError" && !v.muted) {
-            v.muted = true;
-            setMuted(true);
-            play();
-            return;
-          }
-          if (
-            e.name === "AbortError" ||
-            (e.name === "NotAllowedError" && reason === "auto")
-          ) {
-            if (v.paused && !v.error) setPlayback("paused");
-            return;
-          }
-          intent.current = "pause";
-          setPlayback("error");
-        });
+        void request.then(
+          () => {
+            if (request !== attempt.current) return;
+            attempt.current = null;
+            coverTap.current = null;
+          },
+          (e: DOMException) => {
+            if (request !== attempt.current) return;
+            attempt.current = null;
+            if (e.name === "NotAllowedError" && !v.muted) {
+              v.muted = true;
+              setMuted(true);
+              play();
+              return;
+            }
+            if (
+              e.name === "AbortError" ||
+              (e.name === "NotAllowedError" && reason === "auto")
+            ) {
+              coverTap.current = null;
+              if (v.paused && !v.error) setPlayback("paused");
+              return;
+            }
+            failed(v, e.name === "NotAllowedError");
+          },
+        );
       };
       play();
     },
-    [],
+    [failed],
   );
   useEffect(() => {
     if (playback !== "loading") return;
@@ -233,10 +272,13 @@ export function FlowLab({ locale }: { locale: Locale }) {
   const toggle = () => {
     const v = media.current;
     if (!v) return;
-    const play = v.paused || playback === "error";
+    const play = (v.paused && !loading) || playback === "error";
     intent.current = play ? "play" : "pause";
     if (play) start(v, playback === "error" ? "retry" : "tap");
-    else v.pause();
+    else {
+      pause(v);
+      setPlayback("paused");
+    }
   };
   const retry = () => {
     const v = media.current;
@@ -413,6 +455,7 @@ export function FlowLab({ locale }: { locale: Locale }) {
       }, dwell);
     };
     const resume = () => {
+      coverTap.current = null;
       setPlayback("playing");
       running = true;
       watch();
@@ -425,8 +468,9 @@ export function FlowLab({ locale }: { locale: Locale }) {
       const shouldPlay =
         intent.current === "play" ||
         (intent.current === "auto" && !reduced.matches);
-      if (!visible || document.hidden || !shouldPlay) v.pause();
-      else if (v.paused) start(v, "auto");
+      if (!visible || document.hidden || !shouldPlay) {
+        pause(v);
+      } else if (v.paused && !attempt.current) start(v, "auto");
       watch();
     };
     const observer = new IntersectionObserver(
@@ -441,22 +485,13 @@ export function FlowLab({ locale }: { locale: Locale }) {
       },
       { threshold: [0.14, 0.45, watchThreshold] },
     );
+    const cover = document.querySelector<HTMLAnchorElement>(
+      "[data-open-showcase]",
+    );
     const fromCover = (ev: MouseEvent) => {
-      if (
-        ev.button ||
-        ev.altKey ||
-        ev.ctrlKey ||
-        ev.metaKey ||
-        ev.shiftKey ||
-        !(ev.target instanceof Element) ||
-        !ev.target.closest("[data-open-showcase]")
-      )
+      if (ev.button || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey)
         return;
       ev.preventDefault();
-      if (location.hash !== "#laboratorio")
-        history.pushState(null, "", "#laboratorio");
-      section.current?.scrollIntoView({ behavior: "instant" });
-      section.current?.focus({ preventScroll: true });
       intent.current = "play";
       viewed.current = false;
       suspend();
@@ -464,8 +499,13 @@ export function FlowLab({ locale }: { locale: Locale }) {
       if (v.readyState >= HTMLMediaElement.HAVE_METADATA && v.currentTime > 0)
         v.currentTime = 0;
       v.muted = false;
+      // Request playback during the original tap, before changing focus or URL.
+      start(v, "cover");
       setMuted(false);
-      start(v);
+      if (location.hash !== "#laboratorio")
+        history.pushState(null, "", "#laboratorio");
+      section.current?.scrollIntoView({ behavior: "instant" });
+      section.current?.focus({ preventScroll: true });
     };
     observer.observe(v);
     v.addEventListener("playing", resume);
@@ -474,9 +514,8 @@ export function FlowLab({ locale }: { locale: Locale }) {
     v.addEventListener("pause", suspend);
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
-    document.addEventListener("click", fromCover);
+    cover?.addEventListener("click", fromCover);
     return () => {
-      attempt.current = null;
       cancel();
       observer.disconnect();
       v.removeEventListener("playing", resume);
@@ -485,13 +524,18 @@ export function FlowLab({ locale }: { locale: Locale }) {
       v.removeEventListener("pause", suspend);
       reduced.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
-      document.removeEventListener("click", fromCover);
-      v.pause();
+      cover?.removeEventListener("click", fromCover);
+      pause(v);
     };
-  }, [portrait, fitViewport, start]);
+  }, [portrait, fitViewport, start, pause]);
   const slug = portrait ? "orbit-vertical" : "orbit";
   const videoUrl = `/media/${slug}.mp4?v=${portrait ? "mobile2" : "titanium"}`;
   const playLabel = playing || loading ? copy.pause : copy.play;
+  const directLink = (
+    <a href={videoUrl} target="_blank" rel="noopener noreferrer">
+      {copy.open} <FiArrowUpRight aria-hidden="true" />
+    </a>
+  );
   return (
     <section
       className="section-shell capabilities"
@@ -572,14 +616,18 @@ export function FlowLab({ locale }: { locale: Locale }) {
             loop
             muted={muted}
             playsInline
-            preload="none"
+            preload={chromeOnIPhone ? "metadata" : "none"}
+            controls={playback === "native"}
             disablePictureInPicture
             src={videoUrl}
             poster={`/media/${slug}.webp?v=titanium`}
             aria-label={copy.overview}
+            onPlay={(e) => {
+              if (e.currentTarget.controls) intent.current = "play";
+            }}
             onClick={(event) => {
               // paused becomes false before the first frame is available.
-              if (loading) return;
+              if (loading || playback === "native") return;
               const e = event.nativeEvent;
               // The first tap on touchscreens reveals the controls.
               if (
@@ -597,12 +645,13 @@ export function FlowLab({ locale }: { locale: Locale }) {
             }}
             onPause={(e) => {
               if (e.currentTarget.paused && !e.currentTarget.error)
-                setPlayback((s) => (s === "error" ? s : "paused"));
+                setPlayback((s) =>
+                  s === "error" || s === "native" ? s : "paused",
+                );
             }}
             onError={(e) => {
               if (e.target !== e.currentTarget) return;
-              intent.current = "pause";
-              setPlayback("error");
+              failed(e.currentTarget);
             }}
             onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
             onLoadedMetadata={(e) => {
@@ -640,14 +689,15 @@ export function FlowLab({ locale }: { locale: Locale }) {
                   <button type="button" onClick={retry}>
                     {copy.retry}
                   </button>
-                  <a href={videoUrl} target="_blank" rel="noopener noreferrer">
-                    {copy.open} <FiArrowUpRight aria-hidden="true" />
-                  </a>
+                  {directLink}
                 </div>
               )}
             </div>
           )}
         </div>
+        {playback === "native" && (
+          <div className="film-direct">{directLink}</div>
+        )}
       </div>
       <div className="cinema-credit">
         <span>

@@ -61,10 +61,11 @@ function phone() {
     </>,
   );
   const section = container.querySelector<HTMLElement>("#laboratorio")!;
-  section.scrollIntoView = vi.fn();
+  const scroll = vi.fn();
+  section.scrollIntoView = scroll;
   const video = container.querySelector("video")!;
   const open = () => fireEvent.click(screen.getByText("Ver en acción"));
-  return { video, open };
+  return { video, open, scroll };
 }
 function playback(ratio = 1) {
   vi.useFakeTimers();
@@ -82,14 +83,17 @@ function playback(ratio = 1) {
 describe("Capabilities", () => {
   it("starts with sound on the cover tap and ignores picture taps until playing", () => {
     vi.useFakeTimers();
-    const { video, open } = phone();
+    const { video, open, scroll } = phone();
     const seek = vi.spyOn(video, "currentTime", "set");
+    const historyChange = vi.spyOn(history, "pushState");
     open();
     expect(location.hash).toBe("#laboratorio");
     expect(seek).not.toHaveBeenCalled();
     expect(video.muted).toBe(false);
     expect(video.playsInline).toBe(true);
     expect(video.play).toHaveBeenCalledOnce();
+    expect(video.play).toHaveBeenCalledBefore(historyChange);
+    expect(video.play).toHaveBeenCalledBefore(scroll);
     Object.defineProperty(video, "paused", { value: false });
     fireEvent.play(video);
     fireEvent.waiting(video);
@@ -126,7 +130,25 @@ describe("Capabilities", () => {
     fireEvent.playing(video);
     expect(screen.queryByRole("status")).toBeNull();
   });
-  it("retries muted when the browser blocks sound and offers recovery if still denied", async () => {
+  it("does not replace a pending cover tap when scrolling brings the film into view", async () => {
+    const { video, open } = phone();
+    let reject!: (error: DOMException) => void;
+    vi.mocked(video.play).mockReturnValueOnce(
+      new Promise<void>((_, fail) => {
+        reject = fail;
+      }),
+    );
+    open();
+    act(() => visibility(1));
+    expect(video.play).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
+    await act(async () => {
+      reject(new DOMException("", "NotSupportedError"));
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(document.querySelector(".resume-film")).not.toBeNull();
+  });
+  it("hands playback to native controls when the browser also rejects muted play", async () => {
     const { video, open } = phone();
     vi.mocked(video.play).mockRejectedValue(
       new DOMException("", "NotAllowedError"),
@@ -137,8 +159,18 @@ describe("Capabilities", () => {
     expect(video.muted).toBe(true);
     expect(video.play).toHaveBeenCalledTimes(2);
     act(() => visibility(1));
-    expect(screen.getByText("Reintentar")).toBeTruthy();
+    expect(video.controls).toBe(true);
+    expect(screen.getByRole("link", { name: "Abrir video" })).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent.click(video);
     expect(video.play).toHaveBeenCalledTimes(2);
+    Object.defineProperty(video, "paused", { value: false });
+    fireEvent.play(video);
+    fireEvent.playing(video);
+    expect(video.controls).toBe(false);
+    vi.mocked(video.pause).mockClear();
+    act(() => visibility(0.7));
+    expect(video.pause).not.toHaveBeenCalled();
   });
   it("keeps the play button when automatic playback is blocked", async () => {
     const { video } = phone();
