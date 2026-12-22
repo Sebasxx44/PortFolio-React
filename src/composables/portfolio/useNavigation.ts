@@ -3,8 +3,15 @@ import {
   navigationSections,
   type NavigationState,
 } from "@/components/portfolio/types";
+import { useShowFilm } from "./useShowFilm";
 
-export const useNavigation = (): { navigation: NavigationState } => {
+const sectionsWithoutFilm = navigationSections.filter(
+  (id) => id !== "laboratorio",
+);
+
+export const useNavigation = () => {
+  const showFilm = useShowFilm();
+  const sections = showFilm ? navigationSections : sectionsWithoutFilm;
   // State
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
@@ -15,6 +22,8 @@ export const useNavigation = (): { navigation: NavigationState } => {
   // Effects
   useEffect(() => {
     // React mounts the sections after the browser's first fragment lookup.
+    if (!showFilm && window.location.hash === "#laboratorio")
+      history.replaceState(history.state, "", "#work");
     const hash = window.location.hash;
     if (!hash || window.scrollY > 0) return;
     let live = true;
@@ -27,7 +36,7 @@ export const useNavigation = (): { navigation: NavigationState } => {
     return () => {
       live = false;
     };
-  }, []);
+  }, [showFilm]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -37,12 +46,12 @@ export const useNavigation = (): { navigation: NavigationState } => {
       },
       { rootMargin: "-20% 0px -60% 0px" },
     );
-    for (const id of ["home", ...navigationSections, "contact"]) {
+    for (const id of ["home", ...sections, "contact"]) {
       const target = document.getElementById(id);
       if (target) observer.observe(target);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [sections]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,6 +74,7 @@ export const useNavigation = (): { navigation: NavigationState } => {
   }, [open]);
 
   return {
+    sections,
     navigation: {
       open,
       active,
@@ -72,6 +82,6 @@ export const useNavigation = (): { navigation: NavigationState } => {
       panelRef,
       close,
       toggle: () => setOpen((value) => !value),
-    },
+    } satisfies NavigationState,
   };
 };

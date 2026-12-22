@@ -1,6 +1,7 @@
 import { FiArrowUp, FiArrowUpRight, FiCheck, FiCopy } from "react-icons/fi";
 import { email, github, linkedin } from "@/components/portfolio/content";
 import { RevealTA } from "@/components/portfolio/RevealTA";
+import { SectionNumber } from "@/components/portfolio/ActionHeaderTA";
 import { useContact } from "@/composables/portfolio/useContact";
 import type { Copy } from "@/components/portfolio/types";
 
@@ -10,7 +11,7 @@ export const ContactSectionTA = ({ copy }: { copy: Copy }) => {
     <footer id="contact" className="contact-section section-shell">
       <RevealTA>
         <p className="eyebrow">
-          <span className="section-number">06</span>
+          <SectionNumber number="06" />
           {copy.contactLabel}
         </p>
         <a className="contact-heading" href={`mailto:${email}`}>

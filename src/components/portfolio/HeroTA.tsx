@@ -118,8 +118,10 @@ function Portrait({ description }: { description: string }) {
 
 export const HeroTA = ({
   preferences,
+  showFilm,
 }: {
   preferences: PortfolioPreferences;
+  showFilm: boolean;
 }) => {
   const { copy, locale } = preferences;
   return (
@@ -142,23 +144,25 @@ export const HeroTA = ({
               {copy.viewWork}
               <FiArrowDownRight aria-hidden="true" />
             </a>
-            <a
-              href="#laboratorio"
-              data-open-showcase
-              className="showcase-intro"
-              title={
-                {
-                  es: "Ver con sonido",
-                  en: "Play with sound",
-                  pt: "Ver com som",
-                }[locale]
-              }
-            >
-              <span>
-                <FiVolume2 aria-hidden="true" />
-              </span>
-              {copy.watch}
-            </a>
+            {showFilm && (
+              <a
+                href="#laboratorio"
+                data-open-showcase
+                className="showcase-intro"
+                title={
+                  {
+                    es: "Ver con sonido",
+                    en: "Play with sound",
+                    pt: "Ver com som",
+                  }[locale]
+                }
+              >
+                <span>
+                  <FiVolume2 aria-hidden="true" />
+                </span>
+                {copy.watch}
+              </a>
+            )}
           </div>
         </div>
         <Portrait description={copy.sculpture} />

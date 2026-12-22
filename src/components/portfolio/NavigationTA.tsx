@@ -1,6 +1,5 @@
 import { FiArrowUpRight, FiGlobe, FiMenu, FiX } from "react-icons/fi";
 import { useNavigation } from "@/composables/portfolio/useNavigation";
-import { navigationSections } from "@/components/portfolio/types";
 import type {
   Locale,
   PortfolioPreferences,
@@ -11,7 +10,7 @@ export const NavigationTA = ({
 }: {
   preferences: PortfolioPreferences;
 }) => {
-  const { navigation } = useNavigation();
+  const { navigation, sections } = useNavigation();
   const { copy, locale, setLocale } = preferences;
   return (
     <header className="site-navigation">
@@ -19,7 +18,7 @@ export const NavigationTA = ({
         sebaz<span className="wordmark-dot">.</span>
       </a>
       <nav className="desktop-nav" aria-label={copy.menu}>
-        {navigationSections.map((id) => (
+        {sections.map((id) => (
           <a
             href={`#${id}`}
             key={id}
@@ -65,7 +64,7 @@ export const NavigationTA = ({
         hidden={!navigation.open}
       >
         <nav aria-label={copy.menu}>
-          {navigationSections.map((id, index) => (
+          {sections.map((id, index) => (
             <a href={`#${id}`} onClick={navigation.close} key={id}>
               <small>0{index + 1}</small>
               {copy.nav[id]}
@@ -74,7 +73,7 @@ export const NavigationTA = ({
           ))}
           <a href="#contact" onClick={navigation.close}>
             <small>
-              {String(navigationSections.length + 1).padStart(2, "0")}
+              {String(sections.length + 1).padStart(2, "0")}
             </small>
             {copy.contact}
             <FiArrowUpRight aria-hidden="true" />

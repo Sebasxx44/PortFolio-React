@@ -1,4 +1,14 @@
 import type { SectionHeaderProps } from "@/components/portfolio/types";
+import { useShowFilm } from "@/composables/portfolio/useShowFilm";
+
+export function SectionNumber({ number }: { number: string }) {
+  const showFilm = useShowFilm();
+  return (
+    <span className="section-number">
+      {showFilm ? number : String(Number(number) - 1).padStart(2, "0")}
+    </span>
+  );
+}
 
 export const ActionHeaderTA = ({
   number,
@@ -9,7 +19,7 @@ export const ActionHeaderTA = ({
 }: SectionHeaderProps) => (
   <header className={`section-header ${light ? "section-header--light" : ""}`}>
     <p className="eyebrow">
-      <span className="section-number">{number}</span>
+      <SectionNumber number={number} />
       {label}
     </p>
     <div className="section-heading-row">

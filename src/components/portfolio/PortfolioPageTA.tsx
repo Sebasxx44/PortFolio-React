@@ -8,10 +8,12 @@ import { ExperienceSectionTA } from "@/components/portfolio/ExperienceSectionTA"
 import { StackSectionTA } from "@/components/portfolio/StackSectionTA";
 import { ContactSectionTA } from "@/components/portfolio/ContactSectionTA";
 import { usePortfolio } from "@/composables/portfolio/usePortfolio";
+import { useShowFilm } from "@/composables/portfolio/useShowFilm";
 import "@/components/portfolio/portfolio.css";
 
 export const PortfolioPageTA = () => {
   const { preferences } = usePortfolio();
+  const showFilm = useShowFilm();
   const { scrollYProgress } = useScroll();
   return (
     <LazyMotion features={domAnimation} strict>
@@ -25,8 +27,8 @@ export const PortfolioPageTA = () => {
       />
       <NavigationTA preferences={preferences} />
       <main id="main-content">
-        <HeroTA preferences={preferences} />
-        <FlowLab locale={preferences.locale} />
+        <HeroTA preferences={preferences} showFilm={showFilm} />
+        {showFilm && <FlowLab locale={preferences.locale} />}
         <WorkSectionTA preferences={preferences} />
         <AboutSectionTA copy={preferences.copy} />
         <ExperienceSectionTA preferences={preferences} />
